@@ -21,7 +21,7 @@
   --accent-soft: rgba(58, 73, 214, 0.12);
   --on-accent: #FFFFFF;
   --danger: #B3261E;
-  --glass: rgba(255, 255, 255, 0.56);
+  --glass: rgba(255, 255, 255, 0.6);
   --glass-strong: rgba(255, 255, 255, 0.72);
   --glass-chip: rgba(255, 255, 255, 0.62);
   --glass-border: rgba(255, 255, 255, 0.78);
@@ -38,7 +38,7 @@
   --blob-a: #F8C770;
   --blob-e: #F59BB8;
   --blob-x: #8FA3FF;
-  --blob-alpha: 0.62;
+  --blob-mix: 62%;
   --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -47,22 +47,22 @@
   :root:not([data-theme="light"]) {
     --bg: #090B14; --ink: #EEF0F8; --muted: #A7AFC6; --line: rgba(255, 255, 255, 0.1);
     --accent: #9AA7FF; --accent-2: #C99BFF; --accent-soft: rgba(154, 167, 255, 0.14); --on-accent: #0B0D18; --danger: #FF8A80;
-    --glass: rgba(24, 28, 46, 0.52); --glass-strong: rgba(30, 34, 54, 0.68); --glass-chip: rgba(255, 255, 255, 0.06);
+    --glass: rgba(24, 28, 46, 0.58); --glass-strong: rgba(30, 34, 54, 0.68); --glass-chip: rgba(255, 255, 255, 0.06);
     --glass-border: rgba(255, 255, 255, 0.12); --glass-hi: rgba(255, 255, 255, 0.14);
     --shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3); --glow: rgba(154, 167, 255, 0.4);
     --str-g: #B78AF0; --str-d: #4CC9B3; --str-a: #EBAA45; --str-e: #F27A9B;
-    --blob-g: #6A3DBD; --blob-d: #0F8576; --blob-a: #9E5F16; --blob-e: #A8335F; --blob-x: #3646C4; --blob-alpha: 0.55;
+    --blob-g: #6A3DBD; --blob-d: #0F8576; --blob-a: #9E5F16; --blob-e: #A8335F; --blob-x: #3646C4; --blob-mix: 55%;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #090B14; --ink: #EEF0F8; --muted: #A7AFC6; --line: rgba(255, 255, 255, 0.1);
   --accent: #9AA7FF; --accent-2: #C99BFF; --accent-soft: rgba(154, 167, 255, 0.14); --on-accent: #0B0D18; --danger: #FF8A80;
-  --glass: rgba(24, 28, 46, 0.52); --glass-strong: rgba(30, 34, 54, 0.68); --glass-chip: rgba(255, 255, 255, 0.06);
+  --glass: rgba(24, 28, 46, 0.58); --glass-strong: rgba(30, 34, 54, 0.68); --glass-chip: rgba(255, 255, 255, 0.06);
   --glass-border: rgba(255, 255, 255, 0.12); --glass-hi: rgba(255, 255, 255, 0.14);
   --shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3); --glow: rgba(154, 167, 255, 0.4);
   --str-g: #B78AF0; --str-d: #4CC9B3; --str-a: #EBAA45; --str-e: #F27A9B;
-  --blob-g: #6A3DBD; --blob-d: #0F8576; --blob-a: #9E5F16; --blob-e: #A8335F; --blob-x: #3646C4; --blob-alpha: 0.55;
+  --blob-g: #6A3DBD; --blob-d: #0F8576; --blob-a: #9E5F16; --blob-e: #A8335F; --blob-x: #3646C4; --blob-mix: 55%;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -78,21 +78,16 @@ body {
 button, select, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* the light behind the glass */
-.aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.aurora i {
-  position: absolute; border-radius: 50%; filter: blur(70px); opacity: var(--blob-alpha);
-  animation: drift 26s ease-in-out infinite alternate;
-}
-.aurora i:nth-child(1) { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: var(--blob-g); }
-.aurora i:nth-child(2) { width: 40vmax; height: 40vmax; right: -10vmax; top: -6vmax; background: var(--blob-x); animation-duration: 31s; animation-delay: -8s; }
-.aurora i:nth-child(3) { width: 38vmax; height: 38vmax; left: 18vw; top: 38vh; background: var(--blob-d); animation-duration: 34s; animation-delay: -15s; }
-.aurora i:nth-child(4) { width: 34vmax; height: 34vmax; right: -8vmax; bottom: -12vmax; background: var(--blob-e); animation-duration: 29s; animation-delay: -4s; }
-.aurora i:nth-child(5) { width: 26vmax; height: 26vmax; left: -6vmax; bottom: -8vmax; background: var(--blob-a); animation-duration: 37s; animation-delay: -20s; }
-@keyframes drift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(4vw, 3vh, 0) scale(1.08); }
-  100% { transform: translate3d(-3vw, 5vh, 0) scale(0.96); }
+/* the light behind the glass: soft pools of color painted once. No blur filter and no animation,
+   so nothing has to be redrawn while the page scrolls or a song plays (moving blurs made Mac Safari stutter). */
+.aurora {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(circle 52vmax at 0% 0%, color-mix(in srgb, var(--blob-g) var(--blob-mix), transparent), transparent),
+    radial-gradient(circle 46vmax at 100% 6%, color-mix(in srgb, var(--blob-x) var(--blob-mix), transparent), transparent),
+    radial-gradient(circle 42vmax at 38% 62%, color-mix(in srgb, var(--blob-d) var(--blob-mix), transparent), transparent),
+    radial-gradient(circle 40vmax at 100% 100%, color-mix(in srgb, var(--blob-e) var(--blob-mix), transparent), transparent),
+    radial-gradient(circle 32vmax at 0% 100%, color-mix(in srgb, var(--blob-a) var(--blob-mix), transparent), transparent);
 }
 
 .wrap {
@@ -106,17 +101,20 @@ button, select, input { font: inherit; color: inherit; }
   gap: 22px;
 }
 
-/* frosted glass */
+/* glass: a translucent panel over the soft background */
 .glass {
   background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  backdrop-filter: blur(24px) saturate(170%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow), inset 0 1px 0 var(--glass-hi);
   border-radius: 24px;
 }
+/* a real blur, kept to small pieces (the playback bar, the badge): blurring the tall notes sheet was the main cause of lag */
+.frost {
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: var(--glass-strong); }
+  .frost { background: var(--glass-strong); }
 }
 
 /* hero */
@@ -290,6 +288,9 @@ select.sel {
   padding-block: 14px;
   border-top: 1px solid var(--line);
   align-items: start;
+  /* rows off screen are skipped until they scroll into view, so a long song stays light */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 150px;
 }
 @media (max-width: 560px) { .phrase { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 .ptime {
@@ -311,14 +312,14 @@ select.sel {
   background: var(--glass-chip);
   border: 1px solid var(--glass-border);
   border-radius: 14px;
-  box-shadow: inset 0 1px 0 var(--glass-hi), 0 4px 12px -8px rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
   cursor: pointer;
   text-align: center;
-  transition: transform .15s, border-color .2s, box-shadow .2s;
+  transition: transform .15s;
 }
 .note::after {
   content: ""; position: absolute; left: 9px; right: 9px; bottom: 4px; height: 3px; border-radius: 2px;
-  background: var(--sc); box-shadow: 0 0 8px var(--sc);
+  background: var(--sc);
 }
 .note:hover { border-color: var(--accent); transform: translateY(-2px); }
 .note.s-G { --sc: var(--str-g); }
@@ -390,7 +391,6 @@ select.sel {
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
-  .aurora i { animation: none; }
 }
 </style>
 <style>
@@ -399,11 +399,11 @@ body { margin: 0; }
 </style>
 </head>
 <body>
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="aurora" aria-hidden="true"></div>
 
 <div class="wrap">
   <header class="masthead">
-    <span class="pill glass">
+    <span class="pill glass frost">
       <span class="dots" aria-hidden="true">
         <i style="--c: var(--str-g)"></i><i style="--c: var(--str-d)"></i><i style="--c: var(--str-a)"></i><i style="--c: var(--str-e)"></i>
       </span>
@@ -509,7 +509,7 @@ body { margin: 0; }
   </section>
 </div>
 
-<div class="transport glass" role="region" aria-label="Playback">
+<div class="transport glass frost" role="region" aria-label="Playback">
   <div class="transport-in">
     <button class="play" id="play" type="button" aria-label="Play">
       <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>
@@ -1281,7 +1281,7 @@ body { margin: 0; }
     else updatePlayhead(true);
   }
 
-  let nowIdx = -1, seeking = false;
+  let nowIdx = -1, seeking = false, shownTime = '', shownPos = '';
   function findEvent(t) {
     const ev = state.events;
     let lo = 0, hi = ev.length - 1, ans = -1;
@@ -1291,8 +1291,13 @@ body { margin: 0; }
   }
   function updatePlayhead(force) {
     const t = player.time();
-    $('tNow').textContent = fmtTime(t);
-    if (!seeking && player.duration) $('seek').value = String(Math.round((t / player.duration) * 1000));
+    // touch the page only when what it shows changes, so playing doesn't repaint the bar every frame
+    const time = fmtTime(t);
+    if (time !== shownTime) { $('tNow').textContent = time; shownTime = time; }
+    if (!seeking && player.duration) {
+      const pos = String(Math.round((t / player.duration) * 1000));
+      if (pos !== shownPos) { $('seek').value = pos; shownPos = pos; }
+    }
     const idx = findEvent(t);
     if (idx === nowIdx && !force) return;
     const prev = document.querySelector('.note.is-now');
