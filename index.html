@@ -475,6 +475,7 @@ body { margin: 0; }
             <input type="radio" name="sens" id="sens-normal" value="normal"><label for="sens-normal">Normal</label>
             <input type="radio" name="sens" id="sens-more" value="more"><label for="sens-more">More</label>
           </div>
+          <p class="opt-help" id="sensHelp"></p>
         </fieldset>
         <div class="opt">
           <label class="lbl" for="key">Write it in</label>
@@ -600,7 +601,7 @@ body { margin: 0; }
     shift: 0,
     samples: null,    // 22 kHz mono copy, used when the browser can't play the file directly
   };
-  let runId = 0;
+  let runId = 0, analyzing = false;
 
   /* ---------- note naming ---------- */
   function currentKey() {
@@ -1079,7 +1080,13 @@ body { margin: 0; }
     $('idle').hidden = on;
     $('busy').hidden = !on;
     if (file) $('busyFile').textContent = file;
-    document.querySelectorAll('input[name="sens"]').forEach((el) => { el.disabled = on || !state.raw; });
+    updateSensHelp();
+  }
+  // "Notes picked up" can be changed at any time; this line says when the choice takes effect
+  function updateSensHelp() {
+    $('sensHelp').textContent = analyzing ? 'Used for this song when it is ready.'
+      : state.raw ? 'Try Fewer for busy recordings with a band or orchestra.'
+      : 'Used when you choose a song.';
   }
   function setStage(text, frac) {
     $('busyStage').textContent = text;
@@ -1093,6 +1100,8 @@ body { margin: 0; }
   async function analyze(file) {
     const run = ++runId;
     const cancelled = () => run !== runId;
+    let sensUsed = null;
+    analyzing = true;
     showError('');
     player.pause();
     setBusy(true, file.name);
@@ -1108,6 +1117,7 @@ body { margin: 0; }
       const raw = await listen(decoded.samples, (p) => setStage('Listening for notes… ' + Math.round(p * 100) + '%', 0.06 + p * 0.82), cancelled);
       if (!raw || cancelled()) return;
       setStage('Writing out the notes…', 0.9);
+      sensUsed = settings.sens;
       const notes = await notesFromRaw(raw, (p) => setStage('Writing out the notes…', 0.9 + p * 0.09));
       if (cancelled()) return;
       state.isExample = false;
@@ -1133,7 +1143,12 @@ body { margin: 0; }
       showError(msg);
       console.error(e);
     } finally {
-      if (!cancelled()) setBusy(false);
+      if (!cancelled()) {
+        analyzing = false;
+        setBusy(false);
+        // "Notes picked up" was changed while the notes were being written out: apply it now
+        if (sensUsed && state.raw && settings.sens !== sensUsed) reDecode();
+      }
     }
   }
 
@@ -1395,14 +1410,15 @@ body { margin: 0; }
     $('opt-fit').checked = settings.fit;
     $('follow').checked = settings.follow;
     $('speed').value = settings.speed;
-    document.querySelectorAll('input[name="sens"]').forEach((el) => { el.disabled = !state.raw; });
+    updateSensHelp();
   }
 
   document.querySelectorAll('.seg input[type="radio"]').forEach((el) => {
     el.addEventListener('change', () => {
       settings[el.name] = el.value;
       saveSettings();
-      if (el.name === 'sens') reDecode();
+      // while a new song is being analyzed the choice is picked up when it finishes
+      if (el.name === 'sens') { if (!analyzing) reDecode(); updateSensHelp(); }
       else if (el.name === 'view') refresh();
       else renderSheet();
     });
